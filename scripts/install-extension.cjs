@@ -19,12 +19,9 @@ function installExtension(appPath) {
 if (require.main === module) {
   try {
     const target = installExtension(process.argv[2]);
-    process.stdout.write('Installed theme app extension at ' + target + '
-Next: run shopify app dev in the Shopify app directory.
-');
+    process.stdout.write('Installed theme app extension at ' + target + '\nNext: run shopify app dev in the Shopify app directory.\n');
   } catch (error) {
-    process.stderr.write(error.message + '
-');
+    process.stderr.write(error.message + '\n');
     process.exitCode = 1;
   }
 }
