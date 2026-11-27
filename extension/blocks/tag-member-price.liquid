@@ -1,0 +1,50 @@
+{% doc %}
+  Displays an optional member discount estimate for the selected variant.
+  Shopify's native automatic discount remains the checkout source of truth.
+{% enddoc %}
+
+{% if product != blank %}
+  {% assign member_tag = block.settings.member_tag | strip %}
+  {% assign is_member = false %}
+  {% if customer and customer.tags contains member_tag %}
+    {% assign is_member = true %}
+  {% endif %}
+
+  <div class="member-kit member-kit--tag" data-member-kit-tag data-percent="{{ block.settings.percent_off }}" data-currency="{{ cart.currency.iso_code | default: shop.currency | escape }}" {{ block.shopify_attributes }}>
+    {% if is_member %}
+      <span class="member-kit__label">{{ block.settings.member_label | escape }}</span>
+      {% if block.settings.show_estimate %}
+        <strong class="member-kit__price" data-member-kit-estimate hidden></strong>
+        <span class="member-kit__note">Estimated price before shipping; checkout confirms savings.</span>
+      {% endif %}
+    {% else %}
+      <span class="member-kit__label">{{ block.settings.guest_label | escape }}</span>
+      {% if block.settings.join_url != blank %}
+        <a href="{{ block.settings.join_url | escape }}">{{ block.settings.join_label | escape }}</a>
+      {% endif %}
+    {% endif %}
+    {% if is_member and block.settings.show_estimate %}
+      <script type="application/json" data-member-kit-variants>
+        [{% for variant in product.variants %}{"id":{{ variant.id | json }},"price":{{ variant.price | json }},"available":{{ variant.available | json }}}{% unless forloop.last %},{% endunless %}{% endfor %}]
+      </script>
+    {% endif %}
+  </div>
+  <script src="{{ 'member-kit.js' | asset_url }}" defer></script>
+  {{ 'member-kit.css' | asset_url | stylesheet_tag }}
+{% endif %}
+
+{% schema %}
+{
+  "name": "Tag member price",
+  "target": "content",
+  "settings": [
+    { "type": "text", "id": "member_tag", "label": "Customer tag", "default": "member" },
+    { "type": "range", "id": "percent_off", "label": "Verified discount percent", "min": 1, "max": 90, "step": 1, "default": 20 },
+    { "type": "checkbox", "id": "show_estimate", "label": "Show verified price estimate", "default": false },
+    { "type": "text", "id": "member_label", "label": "Member label", "default": "Member price" },
+    { "type": "text", "id": "guest_label", "label": "Visitor label", "default": "Free membership available" },
+    { "type": "url", "id": "join_url", "label": "Join page URL" },
+    { "type": "text", "id": "join_label", "label": "Join link", "default": "Join free" }
+  ]
+}
+{% endschema %}
