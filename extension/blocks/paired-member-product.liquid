@@ -1,0 +1,63 @@
+{% doc %}
+  Maps regular and member products by configured option names and values.
+  Navigation is not checkout authorization.
+{% enddoc %}
+
+{% assign regular_product = block.settings.regular_product %}
+{% assign member_handle = block.settings.member_product_handle | strip %}
+{% assign member_product = all_products[member_handle] %}
+{% assign member_tag = block.settings.member_tag | strip %}
+{% assign is_member = false %}
+{% if customer and customer.tags contains member_tag %}
+  {% assign is_member = true %}
+{% endif %}
+
+{% if product != blank and regular_product != blank and member_product != blank %}
+  {% assign is_regular_page = false %}
+  {% assign is_member_page = false %}
+  {% if product.id == regular_product.id %}{% assign is_regular_page = true %}{% endif %}
+  {% if product.id == member_product.id %}{% assign is_member_page = true %}{% endif %}
+  {% if is_regular_page or is_member_page %}
+    <div class="member-kit member-kit--paired" data-member-kit-paired data-is-member="{{ is_member }}" data-is-regular-page="{{ is_regular_page }}" data-regular-url="{{ regular_product.url | escape }}" data-member-url="{{ member_product.url | escape }}" data-regular-option-a="{{ block.settings.regular_option_a | downcase | strip | escape }}" data-member-option-a="{{ block.settings.member_option_a | downcase | strip | escape }}" data-regular-option-b="{{ block.settings.regular_option_b | downcase | strip | escape }}" data-member-option-b="{{ block.settings.member_option_b | downcase | strip | escape }}" data-currency="{{ cart.currency.iso_code | default: shop.currency | escape }}" {{ block.shopify_attributes }}>
+      {% if is_regular_page %}
+        <span class="member-kit__label">{{ block.settings.regular_label | escape }}</span>
+        <strong class="member-kit__price" data-member-kit-regular-price hidden></strong>
+        {% unless is_member %}
+          <span class="member-kit__label">{{ block.settings.member_label | escape }}</span>
+          <strong class="member-kit__price" data-member-kit-member-price hidden></strong>
+          {% if block.settings.join_url != blank %}<a href="{{ block.settings.join_url | escape }}">{{ block.settings.join_label | escape }}</a>{% endif %}
+        {% endunless %}
+      {% else %}
+        <span class="member-kit__label">{{ block.settings.member_label | escape }}</span>
+        <strong class="member-kit__price" data-member-kit-member-price hidden></strong>
+        {% if block.settings.bundle_note != blank %}<span class="member-kit__note">{{ block.settings.bundle_note | escape }}</span>{% endif %}
+      {% endif %}
+      <script type="application/json" data-member-kit-products>
+        {"regular":{"options":{{ regular_product.options | json }},"variants":[{% for variant in regular_product.variants %}{"id":{{ variant.id | json }},"options":{{ variant.options | json }},"price":{{ variant.price | json }},"available":{{ variant.available | json }}}{% unless forloop.last %},{% endunless %}{% endfor %}]},"member":{"options":{{ member_product.options | json }},"variants":[{% for variant in member_product.variants %}{"id":{{ variant.id | json }},"options":{{ variant.options | json }},"price":{{ variant.price | json }},"available":{{ variant.available | json }}}{% unless forloop.last %},{% endunless %}{% endfor %}]}}
+      </script>
+    </div>
+    <script src="{{ 'member-kit.js' | asset_url }}" defer></script>
+    {{ 'member-kit.css' | asset_url | stylesheet_tag }}
+  {% endif %}
+{% endif %}
+
+{% schema %}
+{
+  "name": "Paired member product",
+  "target": "content",
+  "settings": [
+    { "type": "product", "id": "regular_product", "label": "Regular product" },
+    { "type": "text", "id": "member_product_handle", "label": "Member bundle handle", "info": "Use the handle from the member product URL. The product must be available to Online Store." },
+    { "type": "text", "id": "member_tag", "label": "Customer tag", "default": "member" },
+    { "type": "text", "id": "regular_option_a", "label": "Regular option A", "default": "Size" },
+    { "type": "text", "id": "member_option_a", "label": "Member option A", "default": "Size" },
+    { "type": "text", "id": "regular_option_b", "label": "Regular option B", "default": "Firmness" },
+    { "type": "text", "id": "member_option_b", "label": "Member option B", "default": "Firmness" },
+    { "type": "text", "id": "regular_label", "label": "Regular label", "default": "Regular price" },
+    { "type": "text", "id": "member_label", "label": "Member label", "default": "Member price" },
+    { "type": "text", "id": "bundle_note", "label": "Member bundle note", "default": "Includes the matching accessory" },
+    { "type": "url", "id": "join_url", "label": "Join page URL" },
+    { "type": "text", "id": "join_label", "label": "Join link", "default": "Join free" }
+  ]
+}
+{% endschema %}
