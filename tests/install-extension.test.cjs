@@ -10,8 +10,7 @@ const { installExtension } = require('../scripts/install-extension.cjs');
 test('installs into a Shopify CLI app and refuses to overwrite', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'member-kit-install-'));
   try {
-    fs.writeFileSync(path.join(root, 'shopify.app.toml'), 'name = "fixture"
-');
+    fs.writeFileSync(path.join(root, 'shopify.app.toml'), 'name = "fixture"\n');
     const target = installExtension(root);
     assert.equal(fs.existsSync(path.join(target, 'blocks', 'tag-member-price.liquid')), true);
     assert.equal(fs.existsSync(path.join(target, 'blocks', 'paired-member-product.liquid')), true);
